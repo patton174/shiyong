@@ -1,14 +1,12 @@
 # GitHub repository and release workflow
 
-The source repository is private while Shiyong is under commercial development:
+Shiyong is hosted in the public repository:
 
 `https://github.com/patton174/shiyong`
 
-The repository is intentionally not made public to work around a plan limitation. GitHub Free permits branch protection for public repositories, but private repositories require GitHub Pro, GitHub Team, or GitHub Enterprise. The REST API returns HTTP 403 for both classic branch protection and repository rulesets on the current private repository.
-
 ## Branch policy
 
-The policy is versioned at `.github/branch-protection.json` and is designed for `main`:
+The active protection policy is versioned at `.github/branch-protection.json` and targets `main`:
 
 - all changes arrive through a pull request;
 - `verify-windows` must pass and the branch must be up to date;
@@ -17,14 +15,14 @@ The policy is versioned at `.github/branch-protection.json` and is designed for 
 - linear history is required;
 - force pushes, branch deletion, and bypassing administrators are disabled.
 
-After upgrading the account to GitHub Pro or moving the repository to a Team/Enterprise organization, apply the policy with:
+The policy intentionally omits organization-only user and team restrictions because this repository is owned by a personal GitHub account. Administrators are still covered by the rule through `enforce_admins`.
+
+To reapply the versioned policy after an intentional repository migration or protection reset:
 
 ```powershell
 Get-Content -Raw -Encoding UTF8 .github/branch-protection.json |
   gh api --method PUT repos/patton174/shiyong/branches/main/protection --input -
 ```
-
-Until then, the repository remains private and the workflow still runs on every pull request, merge queue group, and push to `main`. The policy file prevents the intended rules from being lost and makes the plan upgrade a one-command operation.
 
 ## Repository settings
 
@@ -32,18 +30,20 @@ The repository is configured to prefer pull requests and squash merges:
 
 - automatic head-branch deletion after merge is enabled;
 - merge commits and rebase merges are disabled;
-- squash merge uses the pull-request title and body.
+- squash merge uses the pull-request title and body;
+- Dependabot checks npm, Cargo, and GitHub Actions dependencies;
+- vulnerability alerts are enabled.
 
 Issues remain enabled for support and release feedback. Wiki and Projects are not part of the product workflow.
 
 ## Verification CI
 
-Pull requests and pushes to `main` run `.github/workflows/ci.yml`. The `verify-windows` job uses a Windows 2022 runner and checks:
+Pull requests, merge queue groups, and pushes to `main` run `.github/workflows/ci.yml`. The `verify-windows` job uses a Windows 2022 runner and checks:
 
 - isolated npm installation, frontend typecheck, and production build;
 - Rust formatting, locked workspace check, tests, and Clippy with warnings denied.
 
-The `merge_group` trigger is included so the same check remains valid if a merge queue is enabled after branch protection is activated.
+The `merge_group` trigger keeps the required check valid if a merge queue is enabled.
 
 ## Releases
 
