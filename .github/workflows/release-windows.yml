@@ -68,12 +68,14 @@ jobs:
           CERTIFICATE_THUMBPRINT: ${{ steps.signing.outputs.thumbprint }}
           VITE_SHIYONG_GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          $arguments = @("-Format", "All")
+          $arguments = @{
+            Format = "All"
+          }
           if (-not [string]::IsNullOrWhiteSpace($env:CERTIFICATE_THUMBPRINT)) {
-            $arguments += @("-CertificateThumbprint", $env:CERTIFICATE_THUMBPRINT)
+            $arguments.CertificateThumbprint = $env:CERTIFICATE_THUMBPRINT
           }
           if ($env:GITHUB_REF_TYPE -eq "tag") {
-            $arguments += @("-ExpectedVersion", $env:GITHUB_REF_NAME)
+            $arguments.ExpectedVersion = $env:GITHUB_REF_NAME
           }
           & ./scripts/release-windows.ps1 @arguments
 
