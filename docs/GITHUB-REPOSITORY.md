@@ -9,11 +9,13 @@ Shiyong is hosted in the public repository:
 The active protection policy is versioned at `.github/branch-protection.json` and targets `main`:
 
 - all changes arrive through a pull request;
-- `verify-windows` must pass and the branch must be up to date;
-- one approving review is required, stale approvals are dismissed, and the last push needs approval;
+- `verify-windows` and `ai-review` must pass and the branch must be up to date;
+- `ai-review` is a deterministic, read-only policy gate; it is not a fake human approval;
 - conversations must be resolved;
 - linear history is required;
 - force pushes, branch deletion, and bypassing administrators are disabled.
+
+The repository is currently operated by one maintainer, so the required human approval count is `0`. This avoids a single-person deadlock while still requiring the Windows build and the robot policy review. Once a second maintainer is added, set `required_approving_review_count` to `1` and `require_last_push_approval` to `true` in the policy file, then reapply it.
 
 The policy intentionally omits organization-only user and team restrictions because this repository is owned by a personal GitHub account. Administrators are still covered by the rule through `enforce_admins`.
 
@@ -23,6 +25,12 @@ To reapply the versioned policy after an intentional repository migration or pro
 Get-Content -Raw -Encoding UTF8 .github/branch-protection.json |
   gh api --method PUT repos/patton174/shiyong/branches/main/protection --input -
 ```
+
+## Robot review boundary
+
+`.github/workflows/ai-review.yml` runs on `pull_request_target`, checks out only the trusted base SHA, uses read-only GitHub permissions, and reads the PR file list through the GitHub API. It never executes code from the PR branch and never prints patch text, notes, clipboard data, credentials, or AI request bodies.
+
+The review checks for credential files and secret patterns, generated output, direct `original_text` mutation, sensitive logging, and unsafe `pull_request_target` changes. It produces a required `ai-review` check; it does not submit a formal `APPROVE` review. GitHub Copilot comments are also advisory and do not count as required approvals.
 
 ## Repository settings
 
