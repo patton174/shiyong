@@ -1,0 +1,46 @@
+name: AI Review
+
+# This workflow intentionally runs from the trusted base branch. It inspects PR
+# metadata through the read-only GitHub API and never checks out or executes PR code.
+on:
+  pull_request_target:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    name: ai-review
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Check out trusted base
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run deterministic AI review policy
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          ./scripts/ai-review.ps1
+          -Repository $env:GITHUB_REPOSITORY
+          -PullRequestNumber $env:GITHUB_EVENT_PULL_REQUEST_NUMBER
