@@ -1,0 +1,28 @@
+[package]
+name = "shiyong-native-prototype"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[dependencies]
+chrono.workspace = true
+shiyong-capture-windows = { path = "../../crates/capture-windows" }
+shiyong-domain = { path = "../../crates/domain" }
+shiyong-storage = { path = "../../crates/storage" }
+slint = { version = "=1.17.1", default-features = false, features = [
+  "accessibility",
+  "backend-winit",
+  "compat-1-2",
+  "renderer-software",
+  "std",
+] }
+
+[build-dependencies]
+slint-build = "=1.17.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+] }

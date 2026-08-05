@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+  "apps/native-prototype",
+  "apps/desktop/src-tauri",
+  "apps/windows-launcher",
+  "crates/ai",
+  "crates/ai-abi",
+  "crates/ai-plugin",
+  "crates/capture-abi",
+  "crates/capture-plugin",
+  "crates/capture-windows",
+  "crates/domain",
+  "crates/storage",
+]
+
+[workspace.package]
+edition = "2024"
+license = "Proprietary"
+version = "0.1.4"
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+shiyong-ai-abi = { path = "crates/ai-abi" }
+shiyong-capture-abi = { path = "crates/capture-abi" }
+sqlite-vec = "=0.1.9"
+thiserror = "2"
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+zeroize = "1"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

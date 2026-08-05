@@ -1,0 +1,16 @@
+[package]
+name = "shiyong-ai-plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "shiyong_ai"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json.workspace = true
+shiyong-ai-core = { package = "shiyong-ai", path = "../ai" }
+shiyong-ai-abi.workspace = true
+shiyong-domain = { path = "../domain" }
+tokio = { version = "1", features = ["net", "rt-multi-thread", "time"] }

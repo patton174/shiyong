@@ -1,0 +1,17 @@
+[package]
+name = "shiyong-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "system-proxy"] }
+serde.workspace = true
+serde_json.workspace = true
+shiyong-ai-abi.workspace = true
+shiyong-domain = { path = "../domain" }
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+chrono.workspace = true

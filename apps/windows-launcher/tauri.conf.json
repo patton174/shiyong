@@ -1,0 +1,42 @@
+{
+  "$schema": "../desktop/node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "拾用",
+  "mainBinaryName": "Shiyong",
+  "version": "0.1.4",
+  "identifier": "com.shiyong.desktop",
+  "build": {
+    "beforeBuildCommand": "",
+    "frontendDist": "../desktop/dist"
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi"],
+    "publisher": "Shiyong",
+    "category": "Productivity",
+    "shortDescription": "A local-first work knowledge capture and retrieval tool.",
+    "icon": [
+      "../desktop/src-tauri/icons/32x32.png",
+      "../desktop/src-tauri/icons/128x128.png",
+      "../desktop/src-tauri/icons/128x128@2x.png",
+      "../desktop/src-tauri/icons/icon.ico"
+    ],
+    "resources": {
+      "../../packaging/windows/defaults.json": "conf/defaults.json",
+      "../desktop/src-tauri/icons/icon.ico": "resources/icons/shiyong.ico",
+      "../../THIRD_PARTY_NOTICES.md": "resources/legal/THIRD_PARTY_NOTICES.md",
+      "../../licenses/": "resources/legal/licenses/"
+    },
+    "useLocalToolsDir": true,
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "wix": {
+        "upgradeCode": "669d4a3a-7e46-50c7-a2aa-b075e0564dbc",
+        "language": "zh-CN"
+      }
+    }
+  }
+}

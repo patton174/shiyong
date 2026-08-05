@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "general": {
+    "startOnLogin": false,
+    "startMinimized": false,
+    "selectionPopupEnabled": true,
+    "closeBehavior": "background",
+    "theme": "system",
+    "overlayEffect": "frosted",
+    "reduceMotion": false
+  },
+  "ai": {
+    "enabled": false,
+    "privacyMode": false,
+    "provider": "openai_compatible"
+  }
+}

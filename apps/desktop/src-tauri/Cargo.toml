@@ -1,0 +1,50 @@
+[package]
+name = "shiyong-desktop"
+default-run = "shiyong-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "shiyong_runtime"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+chrono.workspace = true
+png = "0.17"
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+shiyong-capture-abi.workspace = true
+shiyong-ai-abi.workspace = true
+shiyong-domain = { path = "../../../crates/domain" }
+shiyong-storage = { path = "../../../crates/storage" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+thiserror.workspace = true
+uuid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+libloading = "0.8"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_Security_Cryptography",
+  "Win32_Storage",
+  "Win32_Storage_FileSystem",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }

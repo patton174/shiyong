@@ -1,0 +1,431 @@
+import { AboutSlint, Button, LineEdit, TextEdit, ScrollView } from "std-widgets.slint";
+
+export struct NoteRow {
+    id: string,
+    preview: string,
+    purpose: string,
+    source: string,
+    date: string,
+}
+
+component Hairline inherits Rectangle {
+    height: 1px;
+    background: #e8e8e5;
+}
+
+component RailButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+    height: 44px;
+    border-radius: 12px;
+    background: active ? #1e1f1d : transparent;
+
+    Text {
+        text: root.label;
+        color: root.active ? #ffffff : #6a6b67;
+        font-size: 14px;
+        font-weight: root.active ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "拾用";
+    width: 1120px;
+    height: 760px;
+    background: #f4f4f1;
+    default-font-family: "Microsoft YaHei UI";
+
+    in property <[NoteRow]> notes;
+    in-out property <bool> capture-view: false;
+    in-out property <bool> about-visible: false;
+    in-out property <bool> capture-ready: false;
+    in-out property <string> original-text;
+    in-out property <string> purpose-text;
+    in-out property <string> source-app;
+    in-out property <string> source-title;
+    in-out property <string> notice-text;
+    in-out property <string> status-text;
+    in-out property <int> selected-index: -1;
+    in-out property <string> selected-preview: "选择一条记录查看内容";
+    in-out property <string> selected-purpose: "";
+    in-out property <string> selected-meta: "";
+
+    callback search(string);
+    callback save-note(string, string, string, string);
+    callback select-note(int);
+    callback close-app;
+
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 14px;
+
+        Rectangle {
+            width: 126px;
+            border-radius: 20px;
+            background: #ffffff;
+            drop-shadow-color: #16000000;
+            drop-shadow-blur: 18px;
+            drop-shadow-offset-y: 5px;
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 10px;
+
+                Rectangle {
+                    height: 78px;
+                    background: transparent;
+                    Text {
+                        text: "拾用";
+                        color: #1e1f1d;
+                        font-size: 24px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                RailButton {
+                    label: "记录";
+                    active: root.capture-view;
+                    clicked => { root.capture-view = true; }
+                }
+                RailButton {
+                    label: "检索";
+                    active: !root.capture-view;
+                    clicked => { root.capture-view = false; }
+                }
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+
+                RailButton {
+                    label: "关于";
+                    active: root.about-visible;
+                    clicked => { root.about-visible = true; }
+                }
+
+                Rectangle {
+                    height: 58px;
+                    border-radius: 12px;
+                    background: root.capture-ready ? #edf8ef : #faf0ee;
+                    VerticalLayout {
+                        padding: 9px;
+                        spacing: 2px;
+                        Text {
+                            text: root.capture-ready ? "划词已就绪" : "划词不可用";
+                            color: root.capture-ready ? #28713a : #9d4438;
+                            font-size: 12px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: "本地优先";
+                            color: #868781;
+                            font-size: 10px;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+
+                Button {
+                    text: "退出";
+                    clicked => { root.close-app(); }
+                }
+            }
+        }
+
+        Rectangle {
+            border-radius: 20px;
+            background: #ffffff;
+            clip: true;
+            drop-shadow-color: #16000000;
+            drop-shadow-blur: 18px;
+            drop-shadow-offset-y: 5px;
+
+            if root.capture-view: VerticalLayout {
+                padding: 30px;
+                spacing: 18px;
+
+                HorizontalLayout {
+                    height: 56px;
+                    spacing: 14px;
+                    VerticalLayout {
+                        spacing: 3px;
+                        Text {
+                            text: "新建记录";
+                            color: #1e1f1d;
+                            font-size: 26px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: "保留原文，用一句话写清楚它的用途";
+                            color: #777872;
+                            font-size: 13px;
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; background: transparent; }
+                    Rectangle {
+                        width: 124px;
+                        height: 34px;
+                        border-radius: 17px;
+                        background: #f0f0ed;
+                        Text {
+                            text: root.status-text;
+                            color: #666761;
+                            font-size: 10px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                Hairline { }
+
+                Text {
+                    text: "选中的内容";
+                    color: #373835;
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+                Rectangle {
+                    height: 220px;
+                    border-width: 1px;
+                    border-color: #ddddda;
+                    border-radius: 14px;
+                    background: #fafaf8;
+                    TextEdit {
+                        x: 14px;
+                        y: 12px;
+                        width: parent.width - 28px;
+                        height: parent.height - 24px;
+                        text <=> root.original-text;
+                        wrap: word-wrap;
+                    }
+                }
+
+                Text {
+                    text: "它是干什么用的？";
+                    color: #373835;
+                    font-size: 13px;
+                    font-weight: 700;
+                }
+                Rectangle {
+                    height: 116px;
+                    border-width: 1px;
+                    border-color: #ddddda;
+                    border-radius: 14px;
+                    background: #fafaf8;
+                    TextEdit {
+                        x: 14px;
+                        y: 12px;
+                        width: parent.width - 28px;
+                        height: parent.height - 24px;
+                        text <=> root.purpose-text;
+                        wrap: word-wrap;
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+
+                HorizontalLayout {
+                    height: 48px;
+                    spacing: 12px;
+                    Text {
+                        text: root.notice-text;
+                        color: #6e6f69;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; background: transparent; }
+                    Button {
+                        width: 154px;
+                        text: "保存并等待归纳";
+                        enabled: root.original-text != "" && root.purpose-text != "";
+                        clicked => {
+                            root.save-note(
+                                root.original-text,
+                                root.purpose-text,
+                                root.source-app,
+                                root.source-title
+                            );
+                        }
+                    }
+                }
+            }
+
+            if !root.capture-view: VerticalLayout {
+                padding: 30px;
+                spacing: 18px;
+
+                HorizontalLayout {
+                    height: 48px;
+                    spacing: 16px;
+                    Text {
+                        width: 174px;
+                        text: "快速检索";
+                        color: #1e1f1d;
+                        font-size: 26px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        height: 44px;
+                        border-radius: 13px;
+                        border-width: 1px;
+                        border-color: #dededb;
+                        background: #f8f8f6;
+                        LineEdit {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            height: parent.height;
+                            placeholder-text: "搜索原文、用途或来源";
+                            edited(text) => { root.search(text); }
+                        }
+                    }
+                }
+
+                Hairline { }
+
+                HorizontalLayout {
+                    spacing: 18px;
+
+                    Rectangle {
+                        width: 43%;
+                        border-radius: 14px;
+                        background: #f7f7f4;
+                        clip: true;
+
+                        ScrollView {
+                            width: parent.width;
+                            height: parent.height;
+                            VerticalLayout {
+                                padding: 8px;
+                                spacing: 7px;
+                                for note[index] in root.notes: Rectangle {
+                                    height: 94px;
+                                    border-radius: 11px;
+                                    background: root.selected-index == index ? #e9eee7 : #ffffff;
+                                    border-width: 1px;
+                                    border-color: root.selected-index == index ? #b9c6b5 : #e9e9e5;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 5px;
+                                        Text {
+                                            text: note.purpose;
+                                            color: #2b2c29;
+                                            font-size: 14px;
+                                            font-weight: 700;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: note.preview;
+                                            color: #6d6e69;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                        }
+                                        Text {
+                                            text: note.source + "  ·  " + note.date;
+                                            color: #999a94;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    TouchArea {
+                                        clicked => { root.select-note(index); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: #e4e4e0;
+                        background: #ffffff;
+
+                        VerticalLayout {
+                            padding: 24px;
+                            spacing: 14px;
+                            Text {
+                                text: root.selected-purpose;
+                                color: #262724;
+                                font-size: 20px;
+                                font-weight: 800;
+                                wrap: word-wrap;
+                            }
+                            Text {
+                                text: root.selected-meta;
+                                color: #92938d;
+                                font-size: 11px;
+                            }
+                            Hairline { }
+                            ScrollView {
+                                Text {
+                                    width: parent.width;
+                                    text: root.selected-preview;
+                                    color: #4d4e49;
+                                    font-size: 14px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                            Rectangle { vertical-stretch: 1; background: transparent; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.about-visible: Rectangle {
+        z: 100;
+        background: #77000000;
+        TouchArea {
+            clicked => { root.about-visible = false; }
+        }
+        Rectangle {
+            width: 420px;
+            height: 250px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: 20px;
+            background: #ffffff;
+            drop-shadow-color: #55000000;
+            drop-shadow-blur: 28px;
+            drop-shadow-offset-y: 10px;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 12px;
+                HorizontalLayout {
+                    height: 34px;
+                    Text {
+                        text: "关于拾用";
+                        color: #242522;
+                        font-size: 20px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; background: transparent; }
+                    Button {
+                        width: 74px;
+                        text: "关闭";
+                        clicked => { root.about-visible = false; }
+                    }
+                }
+                Hairline { }
+                AboutSlint {
+                    height: 128px;
+                }
+            }
+        }
+    }
+}

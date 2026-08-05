@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "asset-dialog",
+  "description": "Allows the capture and management windows to select local assets.",
+  "windows": ["main", "overlay"],
+  "permissions": ["dialog:allow-open"]
+}

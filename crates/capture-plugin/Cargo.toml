@@ -1,0 +1,18 @@
+[package]
+name = "shiyong-capture-plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "shiyong_capture"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "shiyong-ia2-helper"
+path = "src/bin/shiyong-ia2-helper.rs"
+
+[dependencies]
+serde_json.workspace = true
+shiyong-capture-abi.workspace = true
+shiyong-capture-windows = { path = "../capture-windows" }
