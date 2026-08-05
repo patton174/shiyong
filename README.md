@@ -49,7 +49,7 @@ full-database encryption remains a later milestone.
 ## Prerequisites
 
 - Rust stable with the MSVC toolchain
-- Node.js 20 or newer
+- Node.js 22 or newer (the release script and CI use the same major version)
 - Microsoft Edge WebView2 Runtime
 - Visual Studio Build Tools with Desktop development with C++
 
